@@ -21,20 +21,39 @@ internal sealed class SummaryForm : Form
         count.TextAlign = ContentAlignment.MiddleRight;
         message = Ui.Label(bar, "", 16, 63, 690, 21, 9, false, Ui.Error);
         grid = Ui.Grid(this, 24, 214, 722, 202, ("Тип оборудования", 300), ("Статус", 277), ("Количество", 130));
-        generated = Ui.Label(this, "", 26, 428, 620, 24, 9.5f, false, Ui.Muted);
+        generated = Ui.Label(this, "", 26, 428, 451, 24, 9.5f, false, Ui.Muted);
+        generated.AutoEllipsis = true;
+        var export = Ui.Button(this, "Сохранить в Word…", 488, 427, 157, 31);
         var close = Ui.Button(this, "Закрыть", 655, 427, 91, 31);
         close.DialogResult = DialogResult.Cancel;
         CancelButton = close;
         AcceptButton = refresh;
         Display(summary);
+        var displayedFilter = filter;
+        void UpdateExport() => export.Enabled = refresh.Enabled && Ui.Selected(location) == displayedFilter;
+        UpdateExport();
+        location.SelectedIndexChanged += (_, _) => UpdateExport();
         refresh.Click += async (_, _) =>
         {
-            refresh.Enabled = false;
+            var selected = Ui.Selected(location);
+            refresh.Enabled = location.Enabled = export.Enabled = false;
+            message.ForeColor = Ui.Error;
             message.Text = "";
-            try { Display(await client.Report(Ui.Selected(location))); }
+            try
+            {
+                var result = await client.Report(selected);
+                Display(result);
+                summary = result;
+                displayedFilter = selected;
+            }
             catch (Exception ex) { message.Text = Ui.Explain(ex); }
-            finally { refresh.Enabled = true; }
+            finally
+            {
+                refresh.Enabled = location.Enabled = true;
+                UpdateExport();
+            }
         };
+        export.Click += (_, _) => SaveReport(summary);
     }
 
     private void Display(Summary value)
@@ -45,5 +64,31 @@ internal sealed class SummaryForm : Form
         grid.ClearSelection();
         count.Text = $"Всего устройств: {value.Total}";
         generated.Text = $"Сформировано {Ui.Local(value.When)} · {value.Location}";
+    }
+
+    private void SaveReport(Summary report)
+    {
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Сохранить сводку по оборудованию",
+            Filter = "Документ Word (*.docx)|*.docx",
+            DefaultExt = "docx",
+            FileName = $"Сводка по оборудованию {report.When.ToLocalTime():yyyy-MM-dd}.docx",
+            RestoreDirectory = true
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            SummaryWordExport.Save(dialog.FileName, report);
+            message.ForeColor = Ui.Accent;
+            message.Text = "Отчёт сохранён в Word.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            message.ForeColor = Ui.Error;
+            message.Text = "Не удалось сохранить отчёт. Проверьте папку и закройте файл, если он открыт.";
+        }
     }
 }
