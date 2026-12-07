@@ -103,7 +103,7 @@ internal sealed class RegistryApi : IDisposable
                 }
                 catch (PostgresException ex) when (ex.SqlState is PostgresErrorCodes.UndefinedTable or PostgresErrorCodes.UndefinedColumn)
                 {
-                    await Error(context, 503, "Структура базы не готова. Импортируйте park_registry.sql в пустую базу.");
+                    await Error(context, 503, "Таблицы не найдены. Проверьте Schema в postgres.json и импортируйте park_registry.sql.");
                 }
                 catch (NpgsqlException ex) when (ex is not PostgresException)
                 {

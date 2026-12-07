@@ -8,6 +8,7 @@ internal sealed class PostgresSettings
     public string Host { get; set; } = "127.0.0.1";
     public int Port { get; set; } = 5432;
     public string Database { get; set; } = "park_registry";
+    public string? Schema { get; set; }
     public string Username { get; set; } = "postgres";
     public string Password { get; set; } = "";
 
@@ -22,12 +23,20 @@ internal sealed class PostgresSettings
             var path = Path.Combine(AppContext.BaseDirectory, "postgres.json");
             var file = JsonSerializer.Deserialize<PostgresSettings>(File.ReadAllText(path))
                 ?? throw new JsonException();
-            return Validate(new NpgsqlConnectionStringBuilder
+            var settings = new NpgsqlConnectionStringBuilder
             {
                 Host = file.Host, Port = file.Port, Database = file.Database,
                 Username = file.Username, Password = file.Password,
                 Timeout = 5, CommandTimeout = 8
-            });
+            };
+            if (file.Schema is not null)
+            {
+                if (string.IsNullOrWhiteSpace(file.Schema))
+                    throw new ArgumentException();
+                using var identifiers = new NpgsqlCommandBuilder();
+                settings.SearchPath = identifiers.QuoteIdentifier(file.Schema);
+            }
+            return Validate(settings);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException or FormatException)
         {

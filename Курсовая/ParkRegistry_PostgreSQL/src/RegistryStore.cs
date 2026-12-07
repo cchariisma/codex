@@ -73,7 +73,7 @@ internal sealed partial class RegistryStore(string sqliteFile, string? postgres)
     {
         using var connection = Open();
         if (ToInt(Scalar(connection, null, "SELECT COUNT(*) FROM UserAccount")) == 0)
-            throw new RuleException(503, "В базе нет учётных записей. Импортируйте park_registry.sql.");
+            throw new RuleException(503, "В схеме нет учётных записей. Импортируйте park_registry.sql.");
     }
 
     public void Initialize(bool prepareDemo)
