@@ -1,0 +1,84 @@
+diff --git a/FormsPr1/Program.cs b/FormsPr1/Program.cs
+--- a/FormsPr1/Program.cs
++++ b/FormsPr1/Program.cs
+@@ -24,14 +24,71 @@
+     {
+         Text = "Авторизация";
+-        ClientSize = new Size(360, 165);
++        AutoScaleMode = AutoScaleMode.Font;
++        AutoSize = true;
++        AutoSizeMode = AutoSizeMode.GrowAndShrink;
++        FormBorderStyle = FormBorderStyle.FixedDialog;
++        MaximizeBox = false;
++        MinimizeBox = false;
+         StartPosition = FormStartPosition.CenterScreen;
+-        var login = new TextBox { Left = 108, Top = 24, Width = 220 };
+-        var password = new TextBox { Left = 108, Top = 59, Width = 220, UseSystemPasswordChar = true };
+-        var enter = new Button { Left = 108, Top = 103, Text = "Войти", Width = 100 };
+-        Controls.AddRange(new Control[] {
+-            new Label { Left = 20, Top = 27, Text = "Имя" },
+-            new Label { Left = 20, Top = 62, Text = "Пароль" },
+-            login, password, enter
+-        });
++
++        var layout = new TableLayoutPanel
++        {
++            AutoSize = true,
++            AutoSizeMode = AutoSizeMode.GrowAndShrink,
++            Dock = DockStyle.Fill,
++            ColumnCount = 2,
++            RowCount = 3,
++            Padding = new Padding(20, 18, 20, 16)
++        };
++        layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
++        layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
++        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
++        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
++        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
++
++        var login = new TextBox
++        {
++            Anchor = AnchorStyles.Left | AnchorStyles.Right,
++            MinimumSize = new Size(220, 0),
++            Margin = new Padding(0, 0, 0, 10),
++            TabIndex = 0
++        };
++        var password = new TextBox
++        {
++            Anchor = AnchorStyles.Left | AnchorStyles.Right,
++            MinimumSize = new Size(220, 0),
++            Margin = new Padding(0, 0, 0, 10),
++            TabIndex = 1,
++            UseSystemPasswordChar = true
++        };
++        var enter = new Button
++        {
++            Text = "Войти",
++            AutoSize = true,
++            MinimumSize = new Size(100, 0),
++            Anchor = AnchorStyles.Left,
++            Margin = new Padding(0, 2, 0, 0),
++            TabIndex = 2
++        };
++
++        layout.Controls.Add(new Label
++        {
++            Text = "Имя",
++            AutoSize = true,
++            Anchor = AnchorStyles.Left,
++            Margin = new Padding(0, 0, 16, 10)
++        }, 0, 0);
++        layout.Controls.Add(login, 1, 0);
++        layout.Controls.Add(new Label
++        {
++            Text = "Пароль",
++            AutoSize = true,
++            Anchor = AnchorStyles.Left,
++            Margin = new Padding(0, 0, 16, 10)
++        }, 0, 1);
++        layout.Controls.Add(password, 1, 1);
++        layout.Controls.Add(enter, 1, 2);
++        Controls.Add(layout);
++
+         AcceptButton = enter;
+         enter.Click += (sender, args) =>
